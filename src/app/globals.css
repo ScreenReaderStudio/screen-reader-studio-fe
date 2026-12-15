@@ -1,26 +1,80 @@
 @import 'tailwindcss';
 
+/*
+ * 스크린 리더의 커서와 자막에서 가져온 색.
+ * ink: 글자 · 기본 버튼 · 키보드 포커스(스크린 리더 커서처럼 두꺼운 테두리)
+ * marker: 지금 읽는 항목에만 쓰는 형광펜
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --paper: #f6f7f8;
+  --sheet: #ffffff;
+  --well: #eceef1;
+  --ink: #1b1d22;
+  --graphite: #5b616e;
+  --rule: #dadde3;
+  --edge: #c9cdd4;
+  --marker: #ffe14d;
+  --on-marker: #1b1d22;
+  --critical: #b42318;
+  --critical-soft: #fdecea;
+  --serious: #b93c0b;
+  --serious-soft: #fdefe7;
+  --moderate: #7a5d00;
+  --moderate-soft: #fbf3d6;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --paper: #121417;
+    --sheet: #1a1d21;
+    --well: #24282e;
+    --ink: #eceef1;
+    --graphite: #a3a9b4;
+    --rule: #2e333a;
+    --edge: #3a4048;
+    --critical: #ff8a80;
+    --critical-soft: #3a1a18;
+    --serious: #ffa26b;
+    --serious-soft: #3a2316;
+    --moderate: #e8c34a;
+    --moderate-soft: #332b12;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-well: var(--well);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-rule: var(--rule);
+  --color-edge: var(--edge);
+  --color-marker: var(--marker);
+  --color-on-marker: var(--on-marker);
+  --color-critical: var(--critical);
+  --color-critical-soft: var(--critical-soft);
+  --color-serious: var(--serious);
+  --color-serious-soft: var(--serious-soft);
+  --color-moderate: var(--moderate);
+  --color-moderate-soft: var(--moderate-soft);
+  --font-sans:
+    var(--font-pretendard), -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* 키보드 포커스는 스크린 리더 커서처럼 두꺼운 테두리로 보여 준다. base 층에 두어 outline 유틸리티로 덮어쓸 수 있게 한다. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
 }

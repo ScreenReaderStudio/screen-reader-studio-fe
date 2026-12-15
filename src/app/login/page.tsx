@@ -1,53 +1,52 @@
-import Image from 'next/image';
 import Link from 'next/link';
 
 import DesktopOnly from '@/components/layout/DesktopOnly';
 import Button from '@/components/ui/Button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import Separator from '@/components/ui/Separator';
 import KakaoLogin from '@/modules/auth/components/KakaoLogin';
 
 export default function Login() {
   return (
     <DesktopOnly>
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900">
-        <div className="absolute top-4 left-4">
+      <div className="bg-paper flex min-h-dvh flex-col">
+        <div className="px-6 py-4">
           <Link
             href="/"
-            className="flex items-center gap-2 font-medium text-gray-900 dark:text-gray-100"
+            className="inline-flex h-10 items-center gap-2 rounded-lg px-2 text-[15px] font-medium"
           >
-            <Image src="/arrow-left.svg" alt="" width={16} height={16} priority />
+            <span aria-hidden="true">←</span>
             돌아가기
           </Link>
         </div>
 
-        <Card className="h-1/5 w-1/4 border-0 shadow-lg">
-          <CardHeader className="pb-4 text-center">
-            <CardTitle className="w-full justify-center text-xl">시작하기</CardTitle>
-            <CardDescription>
-              카카오 계정으로 간편하게 로그인하고
-              <br />
-              분석 결과를 저장하고 관리하세요
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <KakaoLogin />
-            <div className="relative">
-              <Separator />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="bg-white px-2 text-xs text-gray-500 dark:bg-gray-900 dark:text-gray-400">
-                  또는
-                </span>
+        <div className="flex flex-1 items-center justify-center px-6 pb-24">
+          <section
+            aria-labelledby="login-title"
+            className="border-rule bg-sheet w-full max-w-[400px] rounded-[14px] border p-8"
+          >
+            <h1 id="login-title" className="text-[28px] font-bold tracking-[-0.02em]">
+              시작하기
+            </h1>
+            <p className="text-graphite mt-2 text-[15px] leading-relaxed break-keep">
+              로그인하면 분석 결과를 공유 링크로 만들어 팀원에게 보낼 수 있어요.
+            </p>
+            <div className="mt-7 space-y-4">
+              <KakaoLogin />
+              <div className="relative">
+                <Separator />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="bg-sheet text-graphite px-2 text-xs">또는</span>
+                </div>
               </div>
+              <Button variant="outline" className="h-12" asChild>
+                <Link href="/">
+                  로그인 없이 계속하기
+                  <span className="text-graphite text-xs font-normal">(공유 링크 없음)</span>
+                </Link>
+              </Button>
             </div>
-            <Button variant="outline" className="h-12 w-full" asChild>
-              <Link href="/">
-                게스트로 계속하기
-                <span className="text-xs text-gray-500 dark:text-gray-400">(결과 저장 불가)</span>
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
+          </section>
+        </div>
       </div>
     </DesktopOnly>
   );

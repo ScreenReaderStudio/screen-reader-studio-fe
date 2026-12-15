@@ -24,7 +24,10 @@ describe('Home', () => {
     const { container } = render(<Home />);
 
     expect(screen.getByText('모바일 브랜드 랜딩').parentElement).toHaveClass('md:hidden');
-    expect(screen.getByText('데스크톱 헤더').parentElement).toHaveClass('hidden', 'md:block');
+    expect(screen.getByText('데스크톱 헤더').closest('.md\\:block')).toHaveClass(
+      'hidden',
+      'md:block'
+    );
     expect(container.firstElementChild).toHaveClass('md:hidden');
     expect(container.lastElementChild).toHaveClass('hidden', 'md:block');
   });

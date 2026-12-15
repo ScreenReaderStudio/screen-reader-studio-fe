@@ -131,13 +131,13 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
               key={toast.id}
               role={toast.variant}
               aria-atomic="true"
-              className="relative w-fit max-w-[90vw] min-w-40 rounded border border-gray-200 bg-white py-2 pr-8 pl-4 text-gray-800 shadow-md dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+              className="border-rule bg-sheet text-ink relative w-fit max-w-[90vw] min-w-40 rounded-[10px] border py-2.5 pr-10 pl-4 shadow-[0_8px_24px_-12px_rgba(27,29,34,0.35)]"
             >
-              <p className="font-sans text-sm">{toast.message}</p>
+              <p className="text-sm">{toast.message}</p>
               <button
                 type="button"
                 onClick={() => removeToast(toast.id)}
-                className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full p-1 text-lg text-gray-500 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:outline-none dark:text-gray-400 dark:hover:bg-gray-800 dark:focus-visible:ring-gray-100"
+                className="text-graphite hover:bg-well absolute top-1/2 right-1.5 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-lg"
                 aria-label="알림 닫기"
               >
                 ×
