@@ -1,13 +1,15 @@
 'use client';
 
-import { useRef, useMemo, useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import Button from '@/components/ui/Button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs';
+import { screenReaderShortName } from '@/modules/analysis/constants';
 import { useAuth } from '@/modules/auth/AuthProvider';
 import { useToast } from '@/providers/ToastProvider';
 
 import AnalysisErrorState from './AnalysisErrorState';
+import AnalysisProgress from './AnalysisProgress';
 import IssuesList from './IssuesList';
 import Placeholder from './Placeholder';
 import {
@@ -19,27 +21,109 @@ import ScreenReaderScript from './ScreenReaderScript';
 import { saveAnalysis } from '../../api/analysisApi';
 import { useAnalysisStore } from '../../model/useAnalysisStore';
 
-export default function ResultViewer({ showShareButton = true }: { showShareButton?: boolean }) {
-  const {
-    isLoading,
-    error,
-    analysisResult,
-    pageContent,
-    jobAccessToken,
-    jobId,
-    jobStage,
-    elapsedSeconds,
-    isCancelling,
-    cancelAnalysis,
-    retryAnalysis,
-  } = useAnalysisStore();
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+const resultTabClass =
+  '-mb-px h-[42px] border-b-[3px] border-transparent px-3 text-[15px] font-medium text-graphite data-[state=active]:border-ink data-[state=active]:font-bold data-[state=active]:text-ink';
+
+function getPreviewLabel(url: string | undefined) {
+  if (!url) {
+    return '입력한 HTML';
+  }
+
+  try {
+    const { host, pathname } = new URL(url);
+    return pathname === '/' ? host : `${host}${pathname}`;
+  } catch {
+    return url;
+  }
+}
+
+function ShareLink() {
+  const { analysisResult, jobAccessToken, jobId } = useAnalysisStore();
+  const { showToast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [shareableLink, setShareableLink] = useState('');
-  const [isSaved, setIsSaved] = useState(false);
 
+  async function handleSaveResult() {
+    if (!analysisResult || !jobId || !jobAccessToken) {
+      showToast({
+        message: '공유할 분석 결과가 없어요. 먼저 분석을 실행해 주세요.',
+        variant: 'alert',
+      });
+      return;
+    }
+
+    setIsSaving(true);
+    setShareableLink('');
+
+    try {
+      const { id } = await saveAnalysis({ jobId }, jobAccessToken);
+      setShareableLink(`${window.location.origin}/analysis/${id}`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '알 수 없는 오류가 발생했습니다.';
+      showToast({ message, variant: 'alert' });
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function handleCopyLink() {
+    try {
+      await navigator.clipboard.writeText(shareableLink);
+      showToast({ message: '공유 링크를 복사했어요.' });
+    } catch (error) {
+      console.error('클립보드 복사 실패:', error);
+      showToast({
+        message: '링크를 복사하지 못했어요. 링크를 직접 선택해 복사해 주세요.',
+        variant: 'alert',
+      });
+    }
+  }
+
+  if (!shareableLink) {
+    return (
+      <Button
+        variant="outline"
+        onClick={handleSaveResult}
+        disabled={isSaving}
+        className="h-10 text-sm font-medium"
+      >
+        {isSaving ? '공유 링크를 만드는 중' : '공유 링크 만들기'}
+      </Button>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <input
+        type="text"
+        aria-label="공유 링크"
+        value={shareableLink}
+        readOnly
+        onFocus={(event) => event.currentTarget.select()}
+        className="border-edge bg-paper h-10 min-w-0 flex-1 rounded-[10px] border px-3 font-mono text-[13px]"
+      />
+      <Button onClick={handleCopyLink} className="h-10 w-auto px-3.5 text-sm">
+        링크 복사
+      </Button>
+    </div>
+  );
+}
+
+function ResultWorkspace({ showShareButton }: { showShareButton: boolean }) {
+  const {
+    analysisResult,
+    pageContent,
+    screenReaderScript,
+    selectedScreenReader,
+    resultScreenReader,
+    jobId,
+    jobAccessToken,
+    lastRequest,
+  } = useAnalysisStore();
   const { isLoggedIn } = useAuth();
-  const { showToast } = useToast();
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [caption, setCaption] = useState<string | null>(null);
+  const readerName = screenReaderShortName[resultScreenReader ?? selectedScreenReader];
 
   const iframeSrc = useMemo(() => {
     if (!pageContent || typeof window === 'undefined') {
@@ -60,58 +144,15 @@ export default function ResultViewer({ showShareButton = true }: { showShareButt
     };
   }, [iframeSrc]);
 
-  async function handleSaveResult() {
-    if (!analysisResult || !jobId || !jobAccessToken) {
-      showToast({
-        message: '분석할 URL 또는 HTML 콘텐츠가 없습니다. 먼저 분석을 수행해주세요.',
-        variant: 'alert',
-      });
-
-      return;
-    }
-
-    setIsSaving(true);
-    setShareableLink('');
-    setIsSaved(false);
-
-    try {
-      const { id } = await saveAnalysis({ jobId }, jobAccessToken);
-      const link = `${window.location.origin}/analysis/${id}`;
-      setShareableLink(link);
-      setIsSaved(true);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : '알 수 없는 오류가 발생했습니다.';
-      showToast({ message, variant: 'alert' });
-    } finally {
-      setIsSaving(false);
-    }
-  }
-
-  async function handleCopyLink() {
-    if (!shareableLink) {
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(shareableLink);
-      showToast({ message: '공유 링크가 클립보드에 복사되었습니다.' });
-    } catch (error) {
-      console.error('클립보드 복사 실패:', error);
-      showToast({
-        message: '링크 복사에 실패했습니다. 브라우저 설정을 확인해주세요.',
-        variant: 'alert',
-      });
-    }
-  }
-
   function postHighlightMessage(selector: string) {
     postHighlightMessageToPreview(iframeRef.current?.contentWindow ?? null, selector);
   }
 
   function handleHighlightAndSpeak(selector: string, textToSpeak: string) {
     postHighlightMessage(selector);
+    setCaption(textToSpeak);
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(textToSpeak);
-    window.speechSynthesis.speak(utterance);
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(textToSpeak));
   }
 
   function handleHighlightOnly(selector: string) {
@@ -119,57 +160,100 @@ export default function ResultViewer({ showShareButton = true }: { showShareButt
     window.speechSynthesis.cancel();
   }
 
-  if (isLoading && !analysisResult) {
-    const stageLabels = {
-      queued: '분석 순서를 기다리고 있습니다.',
-      launching_browser: '분석 브라우저를 준비하고 있습니다.',
-      loading_page: '분석할 페이지를 불러오고 있습니다.',
-      analyzing_accessibility: '접근성 문제와 예상 대본을 분석하고 있습니다.',
-      preparing_result: '분석 결과를 정리하고 있습니다.',
-    };
-    const statusMessage = isCancelling
-      ? '분석을 취소하고 있습니다.'
-      : stageLabels[jobStage ?? 'queued'];
+  const scriptCount = screenReaderScript?.length ?? 0;
+  const issueCount = analysisResult?.violations.length ?? 0;
+  const canShare = showShareButton && isLoggedIn && Boolean(jobId && jobAccessToken);
 
-    return (
-      <div
-        aria-busy="true"
-        aria-live="polite"
-        className="relative flex h-[60vh] w-full animate-pulse gap-4"
+  return (
+    <div className="grid h-full grid-cols-[minmax(0,1fr)_420px] grid-rows-[minmax(0,1fr)] gap-4">
+      <section
+        aria-label="분석한 화면 미리보기"
+        className="border-rule bg-sheet flex min-h-0 flex-col overflow-hidden rounded-[14px] border"
       >
-        <span className="sr-only">
-          {statusMessage} 경과 시간 {elapsedSeconds}초
-        </span>
-        <div className="flex-1 rounded-md border border-gray-300 bg-gray-200 dark:border-gray-700 dark:bg-gray-800"></div>
-
-        <div className="w-1/3 space-y-4 rounded-md border border-gray-300 bg-gray-200 p-4 dark:border-gray-700 dark:bg-gray-800">
-          <div className="flex w-full gap-2">
-            <div className="h-10 flex-1 rounded-md bg-gray-300 dark:bg-gray-700"></div>
-            <div className="h-10 flex-1 rounded-md bg-gray-300 dark:bg-gray-700"></div>
-          </div>
-
-          <div className="space-y-3 pt-2">
-            <div className="h-4 w-full rounded-md bg-gray-300 dark:bg-gray-700"></div>
-            <div className="h-4 w-5/6 rounded-md bg-gray-300 dark:bg-gray-700"></div>
-            <div className="h-4 w-full rounded-md bg-gray-300 dark:bg-gray-700"></div>
-            <div className="h-4 w-4/6 rounded-md bg-gray-300 dark:bg-gray-700"></div>
-            <div className="h-4 w-full rounded-md bg-gray-300 dark:bg-gray-700"></div>
-            <div className="h-4 w-3/4 rounded-md bg-gray-300 dark:bg-gray-700"></div>
-          </div>
-          <Button
-            onClick={cancelAnalysis}
-            disabled={isCancelling}
-            variant="outline"
-            className="relative z-10 bg-white dark:bg-gray-900"
-          >
-            {isCancelling ? '취소 중...' : '분석 취소'}
-          </Button>
-          <p className="relative z-10 text-sm text-gray-700 dark:text-gray-200">
-            {statusMessage} ({elapsedSeconds}초)
-          </p>
+        <div className="border-rule text-graphite flex h-9 flex-none items-center gap-2 border-b px-3.5 text-[13px]">
+          <span className="truncate font-mono">
+            {getPreviewLabel(lastRequest ? lastRequest.url : analysisResult?.url)}
+          </span>
+          <span className="ml-auto flex-none">분석한 화면</span>
         </div>
-      </div>
-    );
+        {iframeSrc ? (
+          <iframe
+            ref={iframeRef}
+            src={iframeSrc}
+            sandbox={PREVIEW_SANDBOX}
+            referrerPolicy="no-referrer"
+            title="분석 결과 화면"
+            className="min-h-0 w-full flex-1 border-0 bg-white"
+          />
+        ) : (
+          <div className="text-graphite flex flex-1 items-center justify-center">
+            화면을 불러올 수 없어요. 대본과 이슈는 오른쪽에서 확인할 수 있어요.
+          </div>
+        )}
+        <div className="dark:ring-edge m-3 flex flex-none items-baseline gap-3.5 rounded-xl bg-[#1b1d22] px-[18px] py-3 text-white dark:ring-1">
+          <span className="flex-none text-[13px] text-[#a9afba]">{readerName}</span>
+          {caption ? (
+            <span className="text-lg font-medium tracking-[-0.01em]">{caption}</span>
+          ) : (
+            <span className="text-[15px] text-[#c9cdd4]">
+              대본 줄을 누르면 여기에 읽는 문장이 나와요.
+            </span>
+          )}
+        </div>
+      </section>
+
+      <aside
+        aria-label="분석 결과"
+        className="border-rule bg-sheet flex min-h-0 flex-col overflow-hidden rounded-[14px] border"
+      >
+        {canShare && (
+          <div className="flex-none px-4 pt-3.5">
+            <ShareLink />
+          </div>
+        )}
+        <Tabs defaultValue="script" className="flex min-h-0 flex-1 flex-col">
+          <TabsList
+            aria-label="분석 결과 유형"
+            className="border-rule flex-none gap-1 border-b px-4 pt-2"
+          >
+            <TabsTrigger value="script" className={resultTabClass}>
+              대본 <span className="text-graphite font-medium">{scriptCount}</span>
+            </TabsTrigger>
+            <TabsTrigger value="issues" className={resultTabClass}>
+              접근성 이슈
+              <span className={issueCount > 0 ? 'text-critical font-semibold' : 'text-graphite'}>
+                {issueCount}
+              </span>
+            </TabsTrigger>
+          </TabsList>
+          {/* 탭을 오가도 읽던 줄과 스크롤 위치가 남도록 두 패널을 계속 마운트해 둔다. */}
+          <TabsContent
+            value="script"
+            forceMount
+            tabIndex={-1}
+            className="min-h-0 flex-1 overflow-y-auto data-[state=inactive]:hidden"
+          >
+            <ScreenReaderScript onScriptItemClick={handleHighlightAndSpeak} />
+          </TabsContent>
+          <TabsContent
+            value="issues"
+            forceMount
+            tabIndex={-1}
+            className="min-h-0 flex-1 overflow-y-auto data-[state=inactive]:hidden"
+          >
+            <IssuesList onNodeClick={handleHighlightOnly} />
+          </TabsContent>
+        </Tabs>
+      </aside>
+    </div>
+  );
+}
+
+export default function ResultViewer({ showShareButton = true }: { showShareButton?: boolean }) {
+  const { isLoading, error, analysisResult, pageContent, retryAnalysis } = useAnalysisStore();
+
+  if (isLoading && !analysisResult) {
+    return <AnalysisProgress />;
   }
 
   if (error) {
@@ -180,68 +264,5 @@ export default function ResultViewer({ showShareButton = true }: { showShareButt
     return <Placeholder />;
   }
 
-  return (
-    <div className="flex h-[60vh] w-full gap-4">
-      <div className="flex-1 rounded-md border border-gray-300 p-0.5 dark:border-gray-700">
-        {iframeSrc ? (
-          <iframe
-            ref={iframeRef}
-            src={iframeSrc}
-            sandbox={PREVIEW_SANDBOX}
-            referrerPolicy="no-referrer"
-            title="분석 결과 화면"
-            className="h-full w-full border-0"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center text-gray-900 dark:text-gray-100">
-            콘텐츠를 불러올 수 없습니다.
-          </div>
-        )}
-      </div>
-
-      <div className="w-1/3 overflow-y-auto rounded-md border border-gray-300 p-4 dark:border-gray-700 dark:bg-gray-900">
-        {showShareButton && isLoggedIn && analysisResult && jobId && jobAccessToken && (
-          <div className="mb-4 space-y-2">
-            {!isSaved ? (
-              <Button
-                onClick={handleSaveResult}
-                disabled={isSaving}
-                className="w-full rounded-md px-4 py-2 text-white disabled:cursor-not-allowed disabled:bg-gray-400 dark:disabled:bg-gray-600"
-              >
-                {isSaving ? '생성 중...' : '공유 링크 생성'}
-              </Button>
-            ) : (
-              <div className="space-y-2">
-                <div className="flex items-center space-x-2">
-                  <input
-                    type="text"
-                    aria-label="공유 링크"
-                    value={shareableLink}
-                    readOnly
-                    className="flex-grow rounded-md border border-gray-300 bg-gray-100 p-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
-                  />
-                  <Button onClick={handleCopyLink} className="w-20 rounded-md px-3 py-2 text-sm">
-                    링크 복사
-                  </Button>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-        <Tabs defaultValue="script" className="w-full">
-          <TabsList aria-label="분석 결과 유형" className="mb-2 grid w-full grid-cols-2">
-            <TabsTrigger value="script">스크린 리더 대본</TabsTrigger>
-            <TabsTrigger value="issues">접근성 이슈</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="script">
-            <ScreenReaderScript onScriptItemClick={handleHighlightAndSpeak} />
-          </TabsContent>
-          <TabsContent value="issues">
-            <IssuesList onNodeClick={handleHighlightOnly} />
-          </TabsContent>
-        </Tabs>
-      </div>
-    </div>
-  );
+  return <ResultWorkspace key={pageContent ?? 'empty'} showShareButton={showShareButton} />;
 }

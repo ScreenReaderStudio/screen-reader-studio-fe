@@ -41,20 +41,22 @@ export default function AnalysisErrorState({
   return (
     <div
       role="alert"
-      className="flex h-[60vh] w-full items-center justify-center rounded-md border border-red-200 bg-red-50 p-6 text-center dark:border-red-900 dark:bg-red-950/30"
+      className="border-rule bg-sheet flex h-full justify-center rounded-[14px] border px-6 py-16"
     >
-      <div className="max-w-lg">
+      <div className="w-full max-w-[560px]">
         <h2
           ref={headingRef}
           tabIndex={-1}
-          className="text-xl font-semibold text-red-900 outline-none dark:text-red-100"
+          className="text-4xl leading-[1.2] font-bold tracking-[-0.02em] break-keep outline-none"
         >
           {errorTitles[error.code]}
         </h2>
-        <p className="mt-3 text-sm break-keep text-red-800 dark:text-red-200">{error.message}</p>
-        <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">{error.recoveryMessage}</p>
+        <p className="mt-5 text-[17px] leading-[1.7] break-keep">{error.message}</p>
+        <p className="text-graphite mt-2 text-[17px] leading-[1.7] break-keep">
+          {error.recoveryMessage}
+        </p>
         {error.retryable && (
-          <Button onClick={onRetry} className="mx-auto mt-5 w-auto min-w-32">
+          <Button onClick={onRetry} className="mt-8 w-auto min-w-32 px-6">
             다시 시도
           </Button>
         )}

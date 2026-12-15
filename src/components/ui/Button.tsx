@@ -9,12 +9,10 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
-  default: 'hover:bg-gray-700 bg-gray-800 text-white dark:hover:bg-gray-600 dark:bg-gray-700',
-  secondary:
-    'hover:bg-gray-50 bg-gray-100 text-gray-800 dark:hover:bg-gray-700 dark:bg-gray-800 dark:text-gray-100',
-  outline:
-    'hover:bg-gray-100 bg-white text-gray-800 border border-gray-200 dark:hover:bg-gray-800 dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700',
-  ghost: 'hover:bg-gray-100 bg-transparent text-gray-800 dark:hover:bg-gray-800 dark:text-gray-100',
+  default: 'bg-ink text-sheet hover:bg-ink/85',
+  secondary: 'bg-well text-ink hover:bg-rule',
+  outline: 'border border-edge bg-sheet text-ink hover:bg-well',
+  ghost: 'bg-transparent text-ink hover:bg-well',
 };
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -26,7 +24,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         type={asChild ? undefined : (type ?? 'button')}
         className={cn(
-          'inline-flex h-10 w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-gray-100',
+          'inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] px-4 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
           variantClasses[variant],
           className
         )}

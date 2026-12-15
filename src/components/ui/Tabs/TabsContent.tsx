@@ -9,14 +9,7 @@ type TabsContentProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.Cont
 
 const TabsContent = forwardRef<React.ElementRef<typeof TabsPrimitive.Content>, TabsContentProps>(
   ({ className, ...props }, ref) => (
-    <TabsPrimitive.Content
-      ref={ref}
-      className={cn(
-        'mt-2 focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 focus-visible:outline-none dark:focus-visible:ring-gray-100',
-        className
-      )}
-      {...props}
-    />
+    <TabsPrimitive.Content ref={ref} className={cn(className)} {...props} />
   )
 );
 

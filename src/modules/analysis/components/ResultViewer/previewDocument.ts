@@ -192,7 +192,7 @@ export function createSafePreviewDocument(pageContent: string, trustedParentOrig
 
   const highlightStyle = document.createElement('style');
   highlightStyle.setAttribute('data-screen-reader-studio-control', 'highlight-style');
-  highlightStyle.textContent = `[${PREVIEW_HIGHLIGHT_ATTRIBUTE}="true"] { outline: 3px solid #ff0000 !important; outline-offset: 2px !important; }`;
+  highlightStyle.textContent = `[${PREVIEW_HIGHLIGHT_ATTRIBUTE}="true"] { outline: 3px solid #000000 !important; outline-offset: 3px !important; box-shadow: 0 0 0 3px #ffffff !important; }`;
   document.head.append(highlightStyle);
 
   const serializedDocument = document.documentElement.outerHTML;

@@ -28,19 +28,23 @@ export default function Header() {
   }
 
   return (
-    <header className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
-      <div className="flex h-16 items-center justify-between px-6">
+    <header className="border-rule bg-sheet border-b">
+      <div className="flex h-14 items-center justify-between px-6">
         <Link
           href="/"
-          className="flex items-center text-lg font-bold tracking-tight text-gray-900 dark:text-gray-100"
+          className="text-ink flex items-center gap-2.5 rounded-md text-base font-bold tracking-tight"
         >
+          <span
+            aria-hidden="true"
+            className="border-ink box-border h-4 w-[22px] rounded-[5px] border-[3px]"
+          />
           Screen Reader Studio
         </Link>
         {isLoggedIn ? (
           <Button
             onClick={handleLogout}
             variant="ghost"
-            className="flex w-20 items-center tracking-tight"
+            className="h-10 w-auto text-sm font-medium"
           >
             로그아웃
           </Button>
@@ -48,7 +52,7 @@ export default function Header() {
           <Button
             onClick={() => router.push('/login')}
             variant="ghost"
-            className="flex w-20 items-center tracking-tight"
+            className="h-10 w-auto text-sm font-medium"
           >
             로그인
           </Button>

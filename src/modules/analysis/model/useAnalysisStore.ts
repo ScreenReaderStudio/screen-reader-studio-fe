@@ -32,6 +32,8 @@ interface AnalysisState extends AnalysisData {
   isCancelling: boolean;
   error: AnalysisError | null;
   lastRequest: AnalysisInput | null;
+  /** 지금 화면에 보이는 결과를 만든 스크린 리더. selectedScreenReader는 다음 분석에 쓸 선택이다. */
+  resultScreenReader: ScreenReaderType | null;
   jobId: string | null;
   jobAccessToken: string | null;
   jobStatus: AnalysisJobStatus | null;
@@ -199,6 +201,7 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => {
             screenReaderScript: result.screenReaderScript,
             pageContent: result.pageContent,
             selectedScreenReader: storedJob.selectedScreenReader,
+            resultScreenReader: storedJob.selectedScreenReader,
             isLoading: false,
             isCancelling: false,
             error: null,
@@ -249,6 +252,7 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => {
     isCancelling: false,
     error: null,
     lastRequest: null,
+    resultScreenReader: null,
     jobId: null,
     jobAccessToken: null,
     jobStatus: null,
@@ -273,6 +277,8 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => {
         screenReaderScript,
         pageContent,
         selectedScreenReader,
+        resultScreenReader: selectedScreenReader,
+        lastRequest: null,
         isLoading: false,
         isCancelling: false,
         error: null,
@@ -302,6 +308,7 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => {
         analysisResult: null,
         screenReaderScript: null,
         pageContent: null,
+        resultScreenReader: null,
         lastRequest: request,
         jobId: null,
         jobAccessToken: null,

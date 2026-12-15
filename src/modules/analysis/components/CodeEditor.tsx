@@ -28,11 +28,11 @@ export default function CodeEditor() {
   };
 
   return (
-    <div className="rounded-md border border-gray-300 p-1.5 shadow-md dark:border-gray-700">
+    <div className="border-edge bg-sheet overflow-hidden rounded-[10px] border text-sm">
       <CodeMirror
         aria-label="분석할 HTML 코드"
         value={code}
-        height="300px"
+        height="240px"
         extensions={[javascript()]}
         onChange={onChange}
         theme={isDark ? 'dark' : 'light'}

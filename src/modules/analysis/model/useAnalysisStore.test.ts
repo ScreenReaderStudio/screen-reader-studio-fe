@@ -78,6 +78,7 @@ describe('useAnalysisStore', () => {
       isCancelling: false,
       error: null,
       lastRequest: null,
+      resultScreenReader: null,
       jobId: null,
       jobAccessToken: null,
       jobStatus: null,
@@ -215,5 +216,33 @@ describe('useAnalysisStore', () => {
       selectedScreenReader: 'nvda',
     });
     expect(sessionStorage.getItem('screen-reader-studio:analysis-job')).toBeNull();
+  });
+
+  it('완료된 결과를 만든 스크린 리더를 다음 분석 선택과 따로 기억한다', async () => {
+    mockSuccessfulJob();
+
+    await useAnalysisStore.getState().analyze({ url: 'https://example.com' });
+    useAnalysisStore.getState().setSelectedScreenReader('nvda');
+
+    expect(useAnalysisStore.getState()).toMatchObject({
+      selectedScreenReader: 'nvda',
+      resultScreenReader: 'voiceover',
+    });
+  });
+
+  it('공유 결과를 불러오면 이전 분석 요청 정보를 지운다', () => {
+    useAnalysisStore.setState({ lastRequest: { url: 'https://previous.example' } });
+
+    useAnalysisStore.getState().setAnalysisData({
+      analysisResult: analysisResponse.accessibilityAnalysis,
+      screenReaderScript: analysisResponse.screenReaderScript,
+      pageContent: analysisResponse.pageContent,
+      selectedScreenReader: 'nvda',
+    });
+
+    expect(useAnalysisStore.getState()).toMatchObject({
+      lastRequest: null,
+      resultScreenReader: 'nvda',
+    });
   });
 });

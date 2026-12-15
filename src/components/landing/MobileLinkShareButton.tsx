@@ -62,13 +62,13 @@ export default function MobileLinkShareButton() {
 
   return (
     <div>
-      <Button onClick={handleShare} className="h-12 rounded-xl text-base">
+      <Button onClick={handleShare} className="h-12 text-base">
         PC에서 사용할 링크 보내기
       </Button>
       <p
         aria-live="polite"
         className={`mt-3 min-h-5 text-sm break-keep ${
-          status === 'error' ? 'text-red-700 dark:text-red-300' : 'text-gray-600 dark:text-gray-300'
+          status === 'error' ? 'text-critical' : 'text-graphite'
         }`}
       >
         {message}

@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAnalysisStore } from '@/modules/analysis/model/useAnalysisStore';
@@ -67,6 +68,7 @@ describe('ResultViewer', () => {
       error: null,
       lastRequest: null,
       selectedScreenReader: 'voiceover',
+      resultScreenReader: null,
     });
   });
 
@@ -104,5 +106,51 @@ describe('ResultViewer', () => {
     expect(preview).toHaveAttribute('sandbox', 'allow-scripts');
     expect(preview.getAttribute('sandbox')).not.toContain('allow-same-origin');
     expect(preview).toHaveAttribute('referrerpolicy', 'no-referrer');
+  });
+
+  it('탭을 오가도 지금 읽는 대본 줄 표시를 유지한다', async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: { cancel: vi.fn(), speak: vi.fn() },
+    });
+    vi.stubGlobal(
+      'SpeechSynthesisUtterance',
+      vi.fn(function (this: { text: string }, text: string) {
+        this.text = text;
+      })
+    );
+    useAnalysisStore.setState({
+      analysisResult,
+      pageContent: '<h1>분석 결과</h1>',
+      screenReaderScript: [{ selector: 'h1', text: '분석 결과, 제목 레벨 1' }],
+    });
+
+    render(<ResultViewer />);
+
+    await user.click(screen.getByRole('button', { name: /분석 결과, 제목 레벨 1/ }));
+    await user.click(screen.getByRole('tab', { name: /접근성 이슈/ }));
+    await user.click(screen.getByRole('tab', { name: /대본/ }));
+
+    expect(screen.getByRole('button', { name: /분석 결과, 제목 레벨 1/ })).toHaveAttribute(
+      'aria-current',
+      'true'
+    );
+    vi.unstubAllGlobals();
+  });
+
+  it('결과를 만든 스크린 리더 이름으로 대본을 소개한다', () => {
+    useAnalysisStore.setState({
+      analysisResult,
+      pageContent: '<h1>분석 결과</h1>',
+      screenReaderScript: [{ selector: 'h1', text: '분석 결과, 제목 레벨 1' }],
+      resultScreenReader: 'voiceover',
+      selectedScreenReader: 'nvda',
+    });
+
+    render(<ResultViewer />);
+
+    expect(screen.getByText(/VoiceOver가 읽는 순서예요/)).toBeInTheDocument();
+    expect(screen.queryByText(/NVDA가 읽는 순서예요/)).not.toBeInTheDocument();
   });
 });
