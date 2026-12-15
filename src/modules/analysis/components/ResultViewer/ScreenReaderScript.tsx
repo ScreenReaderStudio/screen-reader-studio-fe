@@ -14,8 +14,14 @@ export default function ScreenReaderScript({
 }: {
   onScriptItemClick: (selector: string, text: string) => void;
 }) {
-  const { screenReaderScript, analysisResult, selectedScreenReader, isLoading, error } =
-    useAnalysisStore();
+  const {
+    screenReaderScript,
+    analysisResult,
+    selectedScreenReader,
+    resultScreenReader,
+    isLoading,
+    error,
+  } = useAnalysisStore();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   // 대본 줄과 같은 요소에서 나온 접근성 이슈 중 가장 심각한 것을 줄 옆에 표시한다.
@@ -59,8 +65,8 @@ export default function ScreenReaderScript({
   return (
     <div>
       <p className="text-graphite px-4 pt-3 pb-1 text-[13px]">
-        {screenReaderShortName[selectedScreenReader]}가 읽는 순서예요. 줄을 누르면 화면에서 위치를
-        보여 주고 소리 내어 읽어요.
+        {screenReaderShortName[resultScreenReader ?? selectedScreenReader]}가 읽는 순서예요. 줄을
+        누르면 화면에서 위치를 보여 주고 소리 내어 읽어요.
       </p>
       <ol className="px-2 pt-1 pb-4">
         {screenReaderScript.map((item, index) => {

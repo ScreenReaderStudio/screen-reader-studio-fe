@@ -4,20 +4,25 @@ import Button from '@/components/ui/Button';
 import { analysisStages } from '@/modules/analysis/constants';
 import { useAnalysisStore } from '@/modules/analysis/model/useAnalysisStore';
 
-function describeTarget(url: string | undefined) {
-  if (!url) {
+function describeTarget(request: { url?: string; htmlContent?: string } | null) {
+  // 새로고침으로 이어 받은 분석은 요청 내용을 모른다.
+  if (!request) {
+    return '페이지를 분석하고 있어요.';
+  }
+
+  if (!request.url) {
     return '입력한 HTML을 분석하고 있어요.';
   }
 
   try {
-    return `${new URL(url).host} 페이지를 분석하고 있어요.`;
+    return `${new URL(request.url).host} 페이지를 분석하고 있어요.`;
   } catch {
     return '페이지를 분석하고 있어요.';
   }
 }
 
 export default function AnalysisProgress() {
-  const { jobStage, elapsedSeconds, isCancelling, cancelAnalysis, lastRequest } =
+  const { jobId, jobStage, elapsedSeconds, isCancelling, cancelAnalysis, lastRequest } =
     useAnalysisStore();
   const currentIndex = Math.max(
     0,
@@ -38,7 +43,7 @@ export default function AnalysisProgress() {
           id="progress-title"
           className="text-[32px] leading-[1.25] font-bold tracking-[-0.02em] break-keep"
         >
-          {describeTarget(lastRequest?.url)}
+          {describeTarget(lastRequest)}
         </h2>
         <p className="text-graphite mt-3 text-[17px]">
           <span aria-live="polite">{statusMessage}</span> {elapsedSeconds}초 지났어요.
@@ -90,9 +95,12 @@ export default function AnalysisProgress() {
           >
             {isCancelling ? '취소하는 중' : '분석 취소'}
           </Button>
-          <span className="text-graphite text-sm">
-            페이지를 새로고침해도 분석은 이어서 진행돼요.
-          </span>
+          {/* 복구 정보는 작업이 만들어진 뒤(jobId가 생긴 뒤)에 저장된다. */}
+          {jobId && (
+            <span className="text-graphite text-sm">
+              페이지를 새로고침해도 분석은 이어서 진행돼요.
+            </span>
+          )}
         </div>
       </div>
     </section>

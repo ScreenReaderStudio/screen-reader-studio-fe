@@ -115,6 +115,7 @@ function ResultWorkspace({ showShareButton }: { showShareButton: boolean }) {
     pageContent,
     screenReaderScript,
     selectedScreenReader,
+    resultScreenReader,
     jobId,
     jobAccessToken,
     lastRequest,
@@ -122,7 +123,7 @@ function ResultWorkspace({ showShareButton }: { showShareButton: boolean }) {
   const { isLoggedIn } = useAuth();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [caption, setCaption] = useState<string | null>(null);
-  const readerName = screenReaderShortName[selectedScreenReader];
+  const readerName = screenReaderShortName[resultScreenReader ?? selectedScreenReader];
 
   const iframeSrc = useMemo(() => {
     if (!pageContent || typeof window === 'undefined') {
@@ -225,10 +226,21 @@ function ResultWorkspace({ showShareButton }: { showShareButton: boolean }) {
               </span>
             </TabsTrigger>
           </TabsList>
-          <TabsContent value="script" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto">
+          {/* 탭을 오가도 읽던 줄과 스크롤 위치가 남도록 두 패널을 계속 마운트해 둔다. */}
+          <TabsContent
+            value="script"
+            forceMount
+            tabIndex={-1}
+            className="min-h-0 flex-1 overflow-y-auto data-[state=inactive]:hidden"
+          >
             <ScreenReaderScript onScriptItemClick={handleHighlightAndSpeak} />
           </TabsContent>
-          <TabsContent value="issues" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto">
+          <TabsContent
+            value="issues"
+            forceMount
+            tabIndex={-1}
+            className="min-h-0 flex-1 overflow-y-auto data-[state=inactive]:hidden"
+          >
             <IssuesList onNodeClick={handleHighlightOnly} />
           </TabsContent>
         </Tabs>

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,6 +11,7 @@ describe('AnalysisProgress', () => {
     useAnalysisStore.setState({
       jobStage: 'loading_page',
       elapsedSeconds: 38,
+      jobId: null,
       isCancelling: false,
       lastRequest: { url: 'https://library.example.kr/' },
     });
@@ -49,5 +50,24 @@ describe('AnalysisProgress', () => {
     await user.click(screen.getByRole('button', { name: '분석 취소' }));
 
     expect(cancelAnalysis).toHaveBeenCalled();
+  });
+
+  it('새로고침으로 이어 받아 요청 내용을 모르면 일반 문구로 알린다', () => {
+    useAnalysisStore.setState({ lastRequest: null });
+
+    render(<AnalysisProgress />);
+
+    expect(screen.getByRole('heading', { name: '페이지를 분석하고 있어요.' })).toBeInTheDocument();
+  });
+
+  it('작업이 만들어져 복구 정보가 저장된 뒤에만 새로고침 안내를 보여 준다', () => {
+    const { rerender } = render(<AnalysisProgress />);
+
+    expect(screen.queryByText(/새로고침해도/)).not.toBeInTheDocument();
+
+    act(() => useAnalysisStore.setState({ jobId: 'job-1' }));
+    rerender(<AnalysisProgress />);
+
+    expect(screen.getByText(/새로고침해도/)).toBeInTheDocument();
   });
 });
