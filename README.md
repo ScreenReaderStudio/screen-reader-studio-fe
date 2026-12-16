@@ -14,9 +14,100 @@
   <a href="https://github.com/ScreenReaderStudio/ScreenReaderStudio-BE">Backend Repository</a>
 </p>
 
+# 🚀 Getting Started
+
+## 요구 사항
+
+- Node.js 24 (`.node-version`: `24.22.1`, `package.json`의 `engines`: `>=24.22.1 <25`)
+- 실행 중인 백엔드 서버 ([Backend Repository](https://github.com/ScreenReaderStudio/ScreenReaderStudio-BE)의
+  Getting Started 참고)
+- 카카오 로그인까지 확인하려면 [Kakao Developers](https://developers.kakao.com/) 애플리케이션
+
+## 환경 변수 설정
+
+### 1. 환경 변수 파일 생성
+
+`.env.example`을 복사해 `.env.local` 파일을 만드세요. Next.js는 개발 서버와 빌드에서 이 파일을 읽고,
+`.env*` 파일은 git에 올라가지 않습니다.
+
+```bash
+cp .env.example .env.local
+```
+
+### 2. 필요한 환경 변수
+
+```env
+# 백엔드 API 주소 (끝에 /를 붙이지 않습니다)
+# 개발 환경: http://localhost:8080
+# 프로덕션 환경: https://your-production-backend-url.com
+NEXT_PUBLIC_BACKEND_API_URL=http://localhost:8080
+
+# 카카오 로그인 JavaScript 키 (로그인 기능에만 필요합니다)
+NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY=your_kakao_javascript_key_here
+```
+
+> **참고**: `NEXT_PUBLIC_`으로 시작하는 값은 빌드할 때 브라우저용 코드에 그대로 들어갑니다. 비밀값을 넣지
+> 말고, 값을 바꾼 뒤에는 개발 서버를 다시 시작하거나 다시 빌드해야 합니다.
+
+## 백엔드와 연결
+
+- 백엔드의 `FRONTEND_URL`을 `http://localhost:3000`으로 설정해야 CORS와 로그인 쿠키가 동작합니다.
+- 카카오 로그인은 `현재 주소/auth/kakao/callback`으로 돌아옵니다. 로컬에서 확인하려면 Kakao Developers
+  애플리케이션에 다음을 등록하세요.
+  - 플랫폼 Web 사이트 도메인: `http://localhost:3000`
+  - Redirect URI: `http://localhost:3000/auth/kakao/callback`
+- 백엔드의 `KAKAO_REDIRECT_URI`도 위 Redirect URI와 같은 값이어야 합니다. 프론트엔드에는 JavaScript
+  키를, 백엔드에는 REST API 키를 넣습니다.
+
+## 개발 환경 실행
+
+```bash
+# 의존성 설치
+npm install
+
+# 개발 서버 실행
+npm run dev
+```
+
+개발 서버는 기본적으로 `http://localhost:3000`에서 실행됩니다.
+
+## 테스트와 lint
+
+```bash
+# 테스트 (파일이 바뀔 때마다 다시 실행하는 watch 모드)
+npm test
+
+# 테스트를 한 번만 실행
+npx vitest run
+
+# 커버리지
+npm run test:coverage
+
+npm run lint
+```
+
+## 프로덕션 빌드와 실행
+
+```bash
+npm run build
+npm run start
+```
+
+> **참고**: `NEXT_PUBLIC_` 값은 빌드할 때 정해지므로, `npm run build` 전에 프로덕션 값을 설정해야 합니다.
+> Vercel에서는 프로젝트의 Environment Variables에 설정합니다.
+
 # 📖 Table of Contents
 
 - [ScreenReaderStudio](#screenreaderstudio)
+- [🚀 Getting Started](#-getting-started)
+  - [요구 사항](#요구-사항)
+  - [환경 변수 설정](#환경-변수-설정)
+    - [1. 환경 변수 파일 생성](#1-환경-변수-파일-생성)
+    - [2. 필요한 환경 변수](#2-필요한-환경-변수)
+  - [백엔드와 연결](#백엔드와-연결)
+  - [개발 환경 실행](#개발-환경-실행)
+  - [테스트와 lint](#테스트와-lint)
+  - [프로덕션 빌드와 실행](#프로덕션-빌드와-실행)
 - [📖 Table of Contents](#-table-of-contents)
 - [**🛠 Tech Stacks**](#-tech-stacks)
   - [Client](#client)
@@ -217,7 +308,7 @@ axe-core를 통한 접근성 이슈 분석의 결과 화면입니다. 영향 요
 
 ### ✅ 최종 해결책: URL 기반의 페이지 분석으로 방향 전환
 
-접근성 분석의 정확성과 실효성을 보장하기 위해, **JSX 코드 대신 전체 웹페이지를 Headless Browser로 렌더링하고 분석하는 구조**로 변경했습니다. (→ [2. 클라이언트에서는 iframe을 사용하려면 겪는 문제와 해결 방법](#2-클라이언트에서는-iframe을-사용하려면-겪는-문제와-해결-방법) 참고)
+접근성 분석의 정확성과 실효성을 보장하기 위해, **JSX 코드 대신 전체 웹페이지를 Headless Browser로 렌더링하고 분석하는 구조**로 변경했습니다. (→ [2. 클라이언트에서는 iframe을 사용하려면 겪는 문제와 내가 선택한 해결책](#2-클라이언트에서는-iframe을-사용하려면-겪는-문제와-내가-선택한-해결책) 참고)
 
 #### 주요 전환 사항
 
