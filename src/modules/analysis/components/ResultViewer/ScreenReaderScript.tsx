@@ -95,6 +95,7 @@ export default function ScreenReaderScript({
 
   const readerName = screenReaderShortName[resultScreenReader ?? selectedScreenReader];
   const lines = scripts[mode];
+  const isEmpty = lines.length === 0 && mode !== 'read';
 
   return (
     <div>
@@ -125,11 +126,16 @@ export default function ScreenReaderScript({
       <p className="text-graphite px-4 pt-3 pb-1 text-[13px]">
         {modeDescriptions[mode](readerName)} 줄을 누르면 화면에서 위치를 보여 주고 소리 내어 읽어요.
       </p>
-      {lines.length === 0 && mode !== 'read' ? (
-        <p className="text-graphite px-4 py-3">
-          {emptyMessages[mode]} 예전에 분석한 결과라면 다시 분석하면 볼 수 있어요.
-        </p>
-      ) : (
+      {/* 방식을 바꿔도 포커스는 라디오에 남으므로, 대상이 없다는 안내는 미리 있는 status 영역으로 알린다. */}
+      <div role="status" className="text-graphite px-4 empty:hidden">
+        {isEmpty && (
+          <p className="py-3">
+            {emptyMessages[mode as Exclude<NavigationMode, 'read'>]} 예전에 분석한 결과라면 다시
+            분석하면 볼 수 있어요.
+          </p>
+        )}
+      </div>
+      {isEmpty ? null : (
         <ol className="px-2 pt-1 pb-4">
           {lines.map((item, index) => {
             const isActive = index === activeIndex;

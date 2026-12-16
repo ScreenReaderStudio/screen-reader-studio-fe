@@ -87,9 +87,13 @@ describe('ScreenReaderScript', () => {
 
     render(<ScreenReaderScript onScriptItemClick={vi.fn()} />);
 
+    // 안내가 바뀌기 전부터 있는 status 영역이어야 스크린 리더가 바뀐 내용을 알린다.
+    const status = screen.getByRole('status');
+    expect(status).toBeEmptyDOMElement();
+
     await user.click(screen.getByRole('radio', { name: /랜드마크/ }));
 
-    expect(screen.getByText(/랜드마크가 없어요. 예전에 분석한 결과라면/)).toBeInTheDocument();
+    expect(status).toHaveTextContent(/랜드마크가 없어요. 예전에 분석한 결과라면/);
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 
